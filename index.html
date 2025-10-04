@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚠ Your Device is Hacked ⚠</title>
+<style>
+html, body {
+  margin:0; padding:0;
+  height:100%;
+  overflow:hidden;
+  font-family: monospace;
+  background:#000;
+}
+canvas { position:fixed; top:0; left:0; }
+.content {
+  position:relative; z-index:2;
+  display:flex; flex-direction:column;
+  justify-content:center; align-items:center;
+  height:100vh; text-align:center;
+}
+.warning { color:yellow; font-size:48px; font-weight:bold; animation:flicker 1s infinite; }
+.main-text { color:red; font-size:36px; font-weight:bold; padding:20px; background: rgba(0,0,0,0.8); border-radius:10px; animation:shake 1.5s infinite; }
+.custom-text { color:white; font-size:20px; padding:10px; margin-top:20px; background: rgba(0,0,0,0.6); border-radius:10px; }
+.corner-text { position: fixed; bottom: 10px; left: 10px; font-size: 18px; font-weight: bold; line-height: 1.6; z-index: 5; white-space: pre-line; color: white; }
+.corner-text div { font-weight: bold; transition: color 1s, opacity 1s; }
+.white { color: white; opacity: 1; font-weight:bold; }
+.blue { color: cyan; opacity: 1; font-weight:bold; }
+.green { color: lime; opacity: 1; }
+.yellow { color: yellow; opacity: 1; }
+.exfil { position:fixed; left:50%; transform:translateX(-50%); bottom:20px; z-index:3; }
+.progressWrap { height:12px; background: rgba(255,255,255,0.2); border-radius:6px; overflow:hidden; }
+.progressBar { height:100%; width:0%; background:red; }
+.progressText { margin-top:5px; color:white; font-size:14px; text-align:center; }
+#bloodScreen, #creepyPage, #finalPage, #goodbyePage { display:none; position:fixed; inset:0; z-index:10; overflow:hidden; }
+#bloodCanvas, #waveCanvas, #binaryCanvas, #hackCodeCanvas { position:absolute; top:0; left:0; width:100%; height:100%; }
+.blood-message { position:absolute; top:30%; width:100%; text-align:center; font-size:28px; font-weight:bold; color:white; }
+.final-text { position:absolute; top:40%; width:100%; text-align:center; color:white; font-size:24px; }
+.creepy-text {
+    position:absolute;
+    top:40%;
+    width:100%;
+    text-align:center;
+    color:white;
+    font-size:26px;
+    font-weight:bold;
+    animation:flicker 1s infinite;
+}
+.goodbye-text {
+    position:absolute;
+    top:40%;
+    width:100%;
+    text-align:center;
+    color:red;
+    font-size:36px;
+    font-weight:bold;
+    animation:shake 1s infinite;
+}
+@keyframes shake {
+  0% {transform: translate(0,0);}
+  20% {transform: translate(-2px,2px);}
+  40% {transform: translate(2px,-2px);}
+  60% {transform: translate(-2px,-2px);}
+  80% {transform: translate(2px,2px);}
+  100% {transform: translate(0,0);}
+}
+@keyframes flicker {
+  0%,19%,21%,23%,25%,54%,56%,100% {opacity:1;}
+  20%,22%,24%,55% {opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- First Page -->
+<canvas id="matrixCanvas"></canvas>
+<div class="content" id="mainContent">
+  <div class="warning">⚠ WARNING ⚠</div>
+  <div class="main-text">YOUR DATA HAS BEEN HACKED 👻</div>
+  <div class="custom-text">
+    Samia, instead of insulting me, spend that energy on your studies - at least books don’t answer back, they only make you wiser 👻
+  </div>
+</div>
+<div class="corner-text" id="cornerText"></div>
+<div class="exfil">
+  <div class="progressWrap">
+    <div class="progressBar" id="progressBar"></div>
+  </div>
+  <div class="progressText" id="progressText">EXFILTRATING DATA — 0%</div>
+</div>
+
+<!-- Second Page -->
+<div id="bloodScreen">
+  <canvas id="bloodCanvas"></canvas>
+  <canvas id="binaryCanvas"></canvas>
+  <div class="blood-message" id="bloodMessage">
+    ⚠️ SYSTEM WARNING ⚠️<br>
+    Stop insulting people online. You never know who’s watching from the dark side of your screen...<br>
+    Every post leaves a trace. Delete the hate - before the system deletes you. 👁‍🗨
+  </div>
+</div>
+
+<!-- Third Page (was originally 4th) -->
+<div id="creepyPage">
+    <canvas id="hackCodeCanvas"></canvas>
+    <div class="creepy-text">
+        ⚠️ FINAL WARNING ⚠️<br>
+        You insulted me and said you would expose me for using ChatGPT.<br>
+        But ask yourself — who is really exposed right now?<br>
+        Keep going, and you might awaken something you can’t control.<br>
+        This is your last chance.<br>
+        Goodbye… and remember, someone is always watching. 👁️💀
+    </div>
+</div>
+
+<!-- Fourth Page (was originally 3rd) -->
+<div id="finalPage">
+  <canvas id="waveCanvas"></canvas>
+  <div class="final-text">
+    Hi Samia, I’m Farhana, the CEO of Oversmart Company.<br>
+    Just want to say your device is not hacked - it’s just a prank 💀💃☠️.<br>
+    But beware… the game has just begun 👁️🔥
+  </div>
+</div>
+
+<!-- Fifth Page -->
+<div id="goodbyePage">
+    <div class="goodbye-text">Farewell… your device will never forget me</div>
+</div>
+
+<script>
+// Change tab title
+document.title = "⚠ Your Device is Hacked ⚠";
+let titleState = 0;
+setInterval(() => {
+  document.title = titleState % 2 === 0 ? "⚠ Your Device is Hacked ⚠" : "!!! HACKER ALERT !!!";
+  titleState++;
+}, 1500);
+
+// Serial lines for corner text
+const serialLines = [
+  "1. Your data transferred to Farhana",
+  "2. Your profile pictures transferred to Farhana",
+  "3. Your contact list transferred to Farhana",
+  "4. Your location history uploaded to Farhana",
+  "5. Your messages archived by Farhana",
+  "6. Your browsing history sent to Farhana",
+  "7. Your stored passwords exposed to Farhana",
+  "8. Your device camera accessed by Farhana",
+  "9. Your microphone activated by Farhana",
+  "10. Your personal files encrypted for Farhana"
+];
+let serialIndex = 0;
+const cornerText = document.getElementById("cornerText");
+function showNextLine() {
+  if (serialIndex >= serialLines.length) return;
+  const line = document.createElement("div");
+  line.classList.add("white");
+  line.textContent = serialLines[serialIndex];
+  cornerText.appendChild(line);
+  setTimeout(() => { line.style.opacity = "1"; }, 100);
+  setTimeout(() => {
+    line.classList.remove("white");
+    line.classList.add("blue");
+  }, 4000);
+  serialIndex++;
+  setTimeout(showNextLine, 2500);
+}
+showNextLine();
+
+// Matrix effect
+const matrixCanvas = document.getElementById('matrixCanvas');
+const ctx = matrixCanvas.getContext('2d');
+let width = window.innerWidth;
+let height = window.innerHeight;
+matrixCanvas.width = width;
+matrixCanvas.height = height;
+const fontSize = 18;
+const columns = Math.floor(width / fontSize);
+const drops = Array(columns).fill(0);
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.1)";
+  ctx.fillRect(0,0,width,height);
+  ctx.fillStyle = "lime";
+  ctx.font = fontSize + "px monospace";
+  for (let i = 0; i < drops.length; i++) {
+    const text = Math.random() > 0.5 ? "0" : "1";
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix, 50);
+
+// Progress bar
+let progress = 0;
+const pb = document.getElementById("progressBar");
+const pt = document.getElementById("progressText");
+function bumpProgress() {
+  progress = Math.min(100, progress + 2 + Math.random() * 2);
+  pb.style.width = progress + "%";
+  pt.textContent = "EXFILTRATING DATA — " + Math.floor(progress) + "%";
+  if (progress >= 100) {
+    pt.textContent = "EXFILTRATION COMPLETE — 100%";
+    setTimeout(startBloodMode, 800);
+  } else {
+    setTimeout(bumpProgress, 1000);
+  }
+}
+bumpProgress();
+
+// Blood screen
+function startBloodMode() {
+  document.getElementById("mainContent").style.display = "none";
+  document.querySelector(".exfil").style.display = "none";
+  document.getElementById("matrixCanvas").style.display = "none";
+  document.getElementById("cornerText").style.display = "none";
+  document.getElementById("bloodScreen").style.display = "block";
+  startBloodAnimation();
+}
+function startBloodAnimation() {
+  const canvas = document.getElementById("bloodCanvas");
+  const ctx = canvas.getContext("2d");
+  const binCanvas = document.getElementById("binaryCanvas");
+  const binCtx = binCanvas.getContext("2d");
+  canvas.width = binCanvas.width = window.innerWidth;
+  canvas.height = binCanvas.height = window.innerHeight;
+  const drops = Array(80).fill().map(() => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height,
+    speed: 1 + Math.random() * 1.5,
+    radius: 20 + Math.random() * 20
+  }));
+  const binary = "0101010101010101010101010101010101010101010101010101010";
+  function drawBinary() {
+    binCtx.fillStyle = "rgba(0,0,0,0.05)";
+    binCtx.fillRect(0,0,binCanvas.width,binCanvas.height);
+    binCtx.fillStyle = "lime";
+    binCtx.font = "14px monospace";
+    for (let i = 0; i < 100; i++) {
+      binCtx.fillText(binary[Math.floor(Math.random()*binary.length)], Math.random()*binCanvas.width, Math.random()*binCanvas.height);
+    }
+  }
+  function drawBlood() {
+    ctx.fillStyle = "rgba(0,0,0,0.8)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    drawBinary();
+    for (let drop of drops) {
+      const gradient = ctx.createRadialGradient(drop.x, drop.y, drop.radius/4, drop.x, drop.y, drop.radius);
+      gradient.addColorStop(0, "rgba(220,20,60,1)");
+      gradient.addColorStop(1, "rgba(139,0,0,0.8)");
+      ctx.beginPath();
+      ctx.fillStyle = gradient;
+      ctx.arc(drop.x, drop.y, drop.radius, 0, Math.PI*2);
+      ctx.fill();
+      drop.y += drop.speed;
+      if (drop.y > canvas.height) {
+        drop.y = Math.random() * -canvas.height;
+        drop.x = Math.random() * canvas.width;
+      }
+    }
+    requestAnimationFrame(drawBlood);
+  }
+  drawBlood();
+  setTimeout(showCreepyPage, 12000);
+}
+
+// Creepy page (now third)
+function showCreepyPage() {
+  document.getElementById("bloodScreen").style.display = "none";
+  document.getElementById("creepyPage").style.display = "block";
+  startHackCode();
+  setTimeout(showFinalPage, 8000);
+}
+function startHackCode() {
+  const canvas = document.getElementById("hackCodeCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ["blue","green","darkgoldenrod","yellow"];
+  const codes = ["010101", "ERROR", "ACCESS DENIED", "0xAF34", "SYSTEM BREACH"];
+  function drawHack() {
+    ctx.fillStyle = "rgba(0,0,0,0.1)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.font = "16px monospace";
+    for (let i=0;i<200;i++) {
+      ctx.fillStyle = colors[Math.floor(Math.random()*colors.length)];
+      ctx.fillText(codes[Math.floor(Math.random()*codes.length)], Math.random()*canvas.width, Math.random()*canvas.height);
+    }
+    requestAnimationFrame(drawHack);
+  }
+  drawHack();
+}
+
+// Fourth page (wave bubbles)
+function showFinalPage() {
+  document.getElementById("creepyPage").style.display = "none";
+  document.getElementById("finalPage").style.display = "block";
+  startWaveEffect();
+}
+function startWaveEffect() {
+  const canvas = document.getElementById("waveCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const bubbles = Array(50).fill().map(() => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    radius: 10+Math.random()*20,
+    speed: 2+Math.random()*2
+  }));
+  function drawWave() {
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, "blue");
+    gradient.addColorStop(0.5, "pink");
+    gradient.addColorStop(1, "red");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let bubble of bubbles) {
+      ctx.beginPath();
+      ctx.arc(bubble.x, bubble.y, bubble.radius, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(255,255,255,0.2)";
+      ctx.fill();
+      bubble.y -= bubble.speed;
+      if (bubble.y < -bubble.radius) bubble.y = canvas.height + bubble.radius;
+    }
+    requestAnimationFrame(drawWave);
+  }
+  drawWave();
+  setTimeout(showGoodbyePage, 8000);
+}
+
+// Goodbye page
+function showGoodbyePage() {
+    document.getElementById("finalPage").style.display = "none";
+    document.getElementById("goodbyePage").style.display = "block";
+}
+</script>
+</body>
+</html>
